@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifeStream – Donate Blood. Save Lives.</title>
+  <meta name="description"
+    content="Join the LifeStream blood donation movement. Find nearby drives, book appointments, track eligibility, and save lives with every donation." />
+  <meta property="og:title" content="LifeStream – Donate Blood. Save Lives." />
+  <meta property="og:description"
+    content="A beautiful, modern blood donation portal: find drives, schedule, track eligibility." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image"
+    content="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1600&auto=format&fit=crop" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 800: '#9f1239', 900: '#881337'
+            },
+            ink: '#0f172a'
+          },
+          boxShadow: {
+            glow: '0 10px 30px -5px rgba(225,29,72,.35), 0 8px 12px -6px rgba(0,0,0,.2)'
+          },
+          backgroundImage: {
+            'hero-texture': "url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?q=80&w=1600&auto=format&fit=crop')"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Smooth scroll + remove horizontal scrollbar globally */
+    html{scroll-behavior:smooth;overflow-x:hidden;scrollbar-gutter:stable}
+    body{font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial;overflow-x:hidden}
+
+    /* Themed vertical scrollbar */
+    /* Firefox */
+    *{scrollbar-width:thin;scrollbar-color:#fb7185 #ffe4e6}
+    /* WebKit */
+    ::-webkit-scrollbar{width:12px}
+    ::-webkit-scrollbar-track{background:#fff1f2}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#fb7185,#e11d48);border-radius:9999px;border:3px solid #fff1f2}
+    ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#f43f5e,#be123c)}
+
+    .reveal{opacity:.0;transform:translateY(16px)}
+    .revealed{opacity:1;transform:none;transition:all .8s cubic-bezier(.2,.7,.2,1)}
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-rose-50 via-white to-rose-50 text-slate-800 min-h-screen relative">
+  <!-- Decorative Background Blobs -->
+  <div class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute -top-24 -left-24 h-80 w-80 bg-primary-200 rounded-full blur-3xl opacity-50"></div>
+    <div class="absolute top-1/4 -right-20 h-96 w-96 bg-rose-300 rounded-full blur-3xl opacity-40"></div>
+    <div
+      class="absolute bottom-0 left-1/2 -translate-x-1/2 h-72 w-[36rem] bg-gradient-to-r from-primary-300 to-rose-200 rounded-full blur-3xl opacity-30">
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <header id="siteNav" class="sticky top-0 z-40 transition-all">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="flex items-center justify-between py-4 md:py-5">
+        <a href="#" class="flex items-center gap-2">
+          <span
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white shadow-glow">
+            <!-- Drop icon -->
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+              <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+            </svg>
+          </span>
+          <span class="text-xl font-extrabold tracking-tight text-ink">LifeStream</span>
+        </a>
+        <nav class="hidden md:flex items-center gap-8 text-sm">
+          <a href="#features" class="text-slate-600 hover:text-ink">Features</a>
+          <a href="#process" class="text-slate-600 hover:text-ink">How it works</a>
+          <a href="#eligibility" class="text-slate-600 hover:text-ink">Eligibility</a>
+          <a href="#faq" class="text-slate-600 hover:text-ink">FAQ</a>
+          <a href="signin.html" class="text-slate-600 hover:text-ink">Sign in</a>
+        </nav>
+        <div class="flex items-center gap-3">
+          <a href="signup.html"
+            class="hidden md:inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/60 px-5 py-2.5 text-ink backdrop-blur hover:bg-white transition">Create
+            account</a>
+          <a href="#donate"
+            class="hidden md:inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary-600 to-rose-500 px-5 py-2.5 text-white shadow-glow hover:shadow-lg hover:brightness-110 transition">Donate
+            now
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor">
+              <path d="M13 5l7 7-7 7M5 12h14" />
+            </svg>
+          </a>
+          <button id="menuBtn"
+            class="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600"><span
+              class="sr-only">Menu</span>
+            <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 7h16M4 12h16M4 17h16" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="mobileMenu" class="md:hidden hidden pb-4">
+        <div class="rounded-2xl border border-slate-200 bg-white/70 backdrop-blur p-4 space-y-2">
+          <a href="#features" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Features</a>
+          <a href="#process" class="block px-3 py-2 rounded-lg hover:bg-slate-100">How it works</a>
+          <a href="#eligibility" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Eligibility</a>
+          <a href="#faq" class="block px-3 py-2 rounded-lg hover:bg-slate-100">FAQ</a>
+          <a href="signin.html" class="block px-3 py-2 rounded-lg hover:bg-slate-100">Sign in</a>
+          <a href="signup.html" class="block px-3 py-2 rounded-lg border border-slate-200 text-center">Create account</a>
+          <a href="#donate"
+            class="block px-3 py-2 rounded-lg bg-gradient-to-r from-primary-600 to-rose-500 text-white text-center">Donate
+            now</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="relative pt-10 md:pt-16">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="grid items-center gap-10 md:grid-cols-2">
+        <div class="reveal space-y-6">
+          <h1 class="text-4xl md:text-6xl font-extrabold leading-[1.05] text-ink">
+            Give Blood.
+            <span class="bg-gradient-to-r from-primary-600 to-rose-400 bg-clip-text text-transparent">Save Lives.</span>
+          </h1>
+          <p class="text-lg text-slate-600 max-w-xl">Join a community of everyday heroes. Find nearby donation drives,
+            book appointments in seconds, and track your eligibility — all in one beautifully simple portal.</p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <a href="#donate"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary-600 to-rose-500 px-6 py-3 text-white shadow-glow hover:shadow-xl hover:translate-y-[-1px] transition">
+              Donate now
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor">
+                <path d="M13 5l7 7-7 7M5 12h14" />
+              </svg>
+            </a>
+            <a href="#features"
+              class="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 bg-white/60 px-6 py-3 text-ink backdrop-blur hover:bg-white transition">
+              Explore features
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+          <div class="flex items-center gap-6 pt-4">
+            <div class="flex -space-x-2">
+              <img
+                src="https://images.unsplash.com/photo-1604079628040-94301bb21b91?w=64&h=64&auto=format&fit=crop&crop=faces"
+                alt="Donor" class="h-9 w-9 rounded-full ring-2 ring-white object-cover">
+              <img
+                src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=64&h=64&auto=format&fit=crop&crop=faces"
+                alt="Donor" class="h-9 w-9 rounded-full ring-2 ring-white object-cover">
+              <img
+                src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?w=64&h=64&auto=format&fit=crop&crop=faces"
+                alt="Donor" class="h-9 w-9 rounded-full ring-2 ring-white object-cover">
+            </div>
+            <p class="text-sm text-slate-600"><span class="font-semibold text-ink">200k+</span> donors joined this year
+            </p>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="relative">
+            <div
+              class="absolute -inset-2 bg-gradient-to-br from-rose-200 via-white to-primary-200 rounded-3xl blur opacity-80">
+            </div>
+            <div class="relative rounded-3xl border border-slate-200/70 bg-white/70 backdrop-blur p-5 shadow-xl">
+              <div class="rounded-2xl bg-hero-texture bg-cover bg-center h-52 w-full"></div>
+              <div class="mt-4 grid gap-3">
+                <div class="flex items-center gap-2">
+                  <svg class="h-5 w-5 text-primary-600" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+                  </svg>
+                  <h3 class="font-semibold text-ink">Find a Donation Drive</h3>
+                </div>
+                <div class="flex gap-2">
+                  <input placeholder="Enter your city or ZIP"
+                    class="flex-1 rounded-xl border border-slate-300 bg-white/80 px-4 py-3 outline-none focus:ring-2 focus:ring-primary-500">
+                  <button class="rounded-xl bg-primary-600 px-4 py-3 text-white shadow-glow">Search</button>
+                </div>
+                <div class="grid gap-2">
+                  <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white/60 p-3">
+                    <div>
+                      <p class="font-medium">City General Hospital</p>
+                      <p class="text-sm text-slate-600">Today • 2:00–5:00 PM</p>
+                    </div>
+                    <button class="rounded-full border border-slate-300 px-4 py-2 text-sm">Book</button>
+                  </div>
+                  <div class="flex items-center justify-between rounded-xl border border-slate-200 bg-white/60 p-3">
+                    <div>
+                      <p class="font-medium">Community Center</p>
+                      <p class="text-sm text-slate-600">Tomorrow • 10:00–1:00 PM</p>
+                    </div>
+                    <button class="rounded-full border border-slate-300 px-4 py-2 text-sm">Book</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="reveal mt-14 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div class="rounded-2xl border border-slate-200 bg-white/70 p-5 text-center backdrop-blur">
+          <div class="text-3xl font-extrabold text-ink" data-counter target="200000">0</div>
+          <div class="text-sm text-slate-600">Donors</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white/70 p-5 text-center backdrop-blur">
+          <div class="text-3xl font-extrabold text-ink" data-counter target="500000">0</div>
+          <div class="text-sm text-slate-600">Pints Collected</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white/70 p-5 text-center backdrop-blur">
+          <div class="text-3xl font-extrabold text-ink" data-counter target="300000">0</div>
+          <div class="text-sm text-slate-600">Lives Impacted</div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white/70 p-5 text-center backdrop-blur">
+          <div class="text-3xl font-extrabold text-ink" data-counter target="1200">0</div>
+          <div class="text-sm text-slate-600">Active Drives</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="relative py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="reveal text-center max-w-2xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-ink">Beautifully simple features</h2>
+        <p class="mt-3 text-slate-600">Everything you need to donate with confidence and convenience.</p>
+      </div>
+      <div class="reveal mt-12 grid gap-6 md:grid-cols-3">
+        <div class="rounded-3xl border border-slate-200 bg-white/70 p-6 backdrop-blur hover:shadow-xl transition">
+          <div class="h-11 w-11 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center mb-4">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg">Smart drive finder</h3>
+          <p class="text-slate-600 mt-2">Discover nearby donation events and centers with real‑time availability.</p>
+        </div>
+        <div class="rounded-3xl border border-slate-200 bg-white/70 p-6 backdrop-blur hover:shadow-xl transition">
+          <div class="h-11 w-11 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center mb-4">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M6 2h12v6H6zM4 10h16v10H4z" />
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg">One‑tap scheduling</h3>
+          <p class="text-slate-600 mt-2">Book or reschedule in seconds with calendar reminders built‑in.</p>
+        </div>
+        <div class="rounded-3xl border border-slate-200 bg-white/70 p-6 backdrop-blur hover:shadow-xl transition">
+          <div class="h-11 w-11 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center mb-4">
+            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3a9 9 0 100 18 9 9 0 000-18zm1 5h-2v6h6v-2h-4z" />
+            </svg>
+          </div>
+          <h3 class="font-semibold text-lg">Eligibility tracker</h3>
+          <p class="text-slate-600 mt-2">Get friendly reminders when you’re ready to donate again.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section id="process" class="py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="reveal text-center max-w-2xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-ink">How it works</h2>
+        <p class="mt-3 text-slate-600">From sign‑up to celebration in four easy steps.</p>
+      </div>
+      <ol class="reveal mt-12 relative grid gap-6 md:grid-cols-4">
+        <li class="rounded-2xl border border-slate-200 bg-white/70 p-6 backdrop-blur">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary-600 text-white font-semibold">1</span>
+          <h3 class="mt-4 font-semibold">Create your profile</h3>
+          <p class="text-slate-600 mt-2">Tell us about you to personalize your donation journey.</p>
+        </li>
+        <li class="rounded-2xl border border-slate-200 bg-white/70 p-6 backdrop-blur">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary-600 text-white font-semibold">2</span>
+          <h3 class="mt-4 font-semibold">Check eligibility</h3>
+          <p class="text-slate-600 mt-2">Quickly assess if you’re ready to donate today.</p>
+        </li>
+        <li class="rounded-2xl border border-slate-200 bg-white/70 p-6 backdrop-blur">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary-600 text-white font-semibold">3</span>
+          <h3 class="mt-4 font-semibold">Book a slot</h3>
+          <p class="text-slate-600 mt-2">Choose a time that suits you at a center near you.</p>
+        </li>
+        <li class="rounded-2xl border border-slate-200 bg-white/70 p-6 backdrop-blur">
+          <span
+            class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary-600 text-white font-semibold">4</span>
+          <h3 class="mt-4 font-semibold">Donate & share</h3>
+          <p class="text-slate-600 mt-2">Give blood, then inspire others with your story.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Eligibility Checker -->
+  <section id="eligibility" class="py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="reveal grid gap-8 md:grid-cols-2 items-start">
+        <div>
+          <h2 class="text-3xl md:text-4xl font-extrabold text-ink">Am I eligible today?</h2>
+          <p class="mt-3 text-slate-600">Answer a few quick questions to get an instant, friendly recommendation.</p>
+          <form id="eligibilityForm" class="mt-6 grid gap-4">
+            <label class="grid gap-1">Age
+              <input id="age" type="number" min="0" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3"
+                placeholder="e.g., 25" required>
+            </label>
+            <label class="grid gap-1">Weight (kg)
+              <input id="weight" type="number" min="0" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3"
+                placeholder="e.g., 62" required>
+            </label>
+            <label class="grid gap-1">Days since last donation
+              <input id="days" type="number" min="0" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3"
+                placeholder="e.g., 90" required>
+            </label>
+            <label class="grid gap-1">Feeling well today?
+              <select id="well" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3">
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </label>
+            <button
+              class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-white shadow-glow hover:brightness-110"
+              type="submit">Check now</button>
+          </form>
+        </div>
+        <div class="reveal rounded-3xl border border-slate-200 bg-white/70 p-6 backdrop-blur">
+          <div id="eligibilityResult" class="text-slate-600">Fill the form to see your result.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="reveal text-center max-w-2xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-ink">Stories that warm the heart</h2>
+        <p class="mt-3 text-slate-600">Every donation is a lifeline. Hear from donors and recipients.</p>
+      </div>
+      <div class="reveal mt-10 relative">
+        <div id="carousel"
+          class="overflow-hidden rounded-3xl border border-slate-200 bg-white/70 backdrop-blur shadow-xl">
+          <div class="carousel-track flex transition-transform duration-700">
+            <figure class="min-w-full p-10 grid gap-4 place-items-center">
+              <blockquote class="text-xl text-center text-ink max-w-3xl">“I never thought a single hour could change a
+                life. The process was smooth, and the team was amazing.”</blockquote>
+              <figcaption class="text-sm text-slate-600">— Aisha, first‑time donor</figcaption>
+            </figure>
+            <figure class="min-w-full p-10 grid gap-4 place-items-center">
+              <blockquote class="text-xl text-center text-ink max-w-3xl">“My son needed transfusions after surgery.
+                Donors we’ll never meet gave us hope.”</blockquote>
+              <figcaption class="text-sm text-slate-600">— Marco, grateful dad</figcaption>
+            </figure>
+            <figure class="min-w-full p-10 grid gap-4 place-items-center">
+              <blockquote class="text-xl text-center text-ink max-w-3xl">“Booking from my phone took seconds. I donate
+                every 3 months now.”</blockquote>
+              <figcaption class="text-sm text-slate-600">— Priya, regular donor</figcaption>
+            </figure>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-center gap-2">
+          <button class="dot h-2.5 w-2.5 rounded-full bg-slate-300" aria-label="Slide 1"></button>
+          <button class="dot h-2.5 w-2.5 rounded-full bg-slate-300" aria-label="Slide 2"></button>
+          <button class="dot h-2.5 w-2.5 rounded-full bg-slate-300" aria-label="Slide 3"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Donate CTA -->
+  <section id="donate" class="py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div
+        class="reveal relative overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-r from-primary-600 to-rose-500 p-8 md:p-12 text-white shadow-glow">
+        <div class="absolute right-[-60px] bottom-[-60px] h-56 w-56 rounded-full bg-white/10 blur-2xl"></div>
+        <h2 class="text-3xl md:text-4xl font-extrabold">The need is constant. The gratification is instant.</h2>
+        <p class="mt-2 text-white/90 max-w-2xl">Schedule your donation today and be the reason someone sees tomorrow.
+        </p>
+        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+          <a href="#"
+            class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-primary-700 hover:bg-white/90">Find
+            a nearby drive</a>
+          <a href="#"
+            class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 px-6 py-3 text-white hover:bg-white/10">Learn
+            about blood types</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="py-20">
+    <div class="mx-auto max-w-7xl px-6">
+      <div class="reveal text-center max-w-2xl mx-auto">
+        <h2 class="text-3xl md:text-4xl font-extrabold text-ink">Frequently asked questions</h2>
+        <p class="mt-3 text-slate-600">Fast answers to common questions.</p>
+      </div>
+      <div class="reveal mt-10 grid gap-4 max-w-3xl mx-auto">
+        <details class="group rounded-2xl border border-slate-200 bg-white/70 p-5 backdrop-blur">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">How
+            long does donation take?<svg class="h-5 w-5 text-slate-500 transition group-open:rotate-180"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6" />
+            </svg></summary>
+          <p class="mt-3 text-slate-600">About 45–60 minutes including registration and a brief health check. The actual
+            donation is around 10 minutes.</p>
+        </details>
+        <details class="group rounded-2xl border border-slate-200 bg-white/70 p-5 backdrop-blur">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">Is it
+            safe and hygienic?<svg class="h-5 w-5 text-slate-500 transition group-open:rotate-180" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6" />
+            </svg></summary>
+          <p class="mt-3 text-slate-600">Absolutely. Single‑use sterile equipment is used for every donor. Staff are
+            trained for your comfort and safety.</p>
+        </details>
+        <details class="group rounded-2xl border border-slate-200 bg-white/70 p-5 backdrop-blur">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">How
+            often can I donate?<svg class="h-5 w-5 text-slate-500 transition group-open:rotate-180" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6" />
+            </svg></summary>
+          <p class="mt-3 text-slate-600">Whole blood: every 56 days. Platelets and plasma differ. Your portal will
+            remind you when you're eligible again.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white/70 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-6 py-10 grid gap-8 md:grid-cols-3 items-center">
+      <div class="flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+            <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+          </svg>
+        </span>
+        <span class="text-lg font-extrabold text-ink">LifeStream</span>
+      </div>
+      <form class="order-3 md:order-none grid gap-2">
+        <label class="text-sm text-slate-600">Get updates and donation tips</label>
+        <div class="flex gap-2">
+          <input type="email" placeholder="Your email"
+            class="flex-1 rounded-xl border border-slate-300 bg-white/80 px-4 py-3">
+          <button class="rounded-xl bg-primary-600 px-5 py-3 text-white">Subscribe</button>
+        </div>
+      </form>
+      <div class="text-sm text-slate-600 justify-self-end">© <span id="year"></span> LifeStream. All rights reserved.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Donate Button -->
+  <a href="#donate"
+    class="fixed bottom-6 right-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-primary-600 to-rose-500 px-5 py-3 text-white shadow-glow hover:scale-[1.02] transition">
+    Donate
+    <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor">
+      <path d="M13 5l7 7-7 7M5 12h14" />
+    </svg>
+  </a>
+
+
+  <!-- Donate Booking Modal (front-end MVP) -->
+  <div id="donateModal" class="fixed inset-0 z-[60] hidden">
+    <div data-backdrop class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+    <div class="absolute inset-0 grid place-items-center p-4">
+      <div class="relative w-full max-w-lg rounded-3xl border border-slate-200 bg-white/90 backdrop-blur p-6 shadow-2xl">
+        <button id="closeDonate" class="absolute right-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50">
+          <span class="sr-only">Close</span>
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18L18 6"/></svg>
+        </button>
+        <h3 class="text-xl font-extrabold text-ink">Book your donation</h3>
+        <p class="mt-1 text-sm text-slate-600">Pick a center and a time that works for you. We’ll save it locally and you can add it to your calendar.</p>
+
+        <!-- Form -->
+        <form id="donateForm" class="mt-4 grid gap-3">
+          <div class="grid gap-1">
+            <label for="donorName" class="text-sm text-slate-600">Full name</label>
+            <input id="donorName" required class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3" placeholder="e.g., Alex Kim" />
+          </div>
+          <div class="grid gap-1">
+            <label for="donorEmail" class="text-sm text-slate-600">Email</label>
+            <input id="donorEmail" type="email" required class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3" placeholder="you@example.com" />
+          </div>
+          <div class="grid gap-1">
+            <label for="donorPhone" class="text-sm text-slate-600">Phone (optional)</label>
+            <input id="donorPhone" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3" placeholder="(555) 555‑5555" />
+          </div>
+          <div class="grid gap-1">
+            <label for="donateLocation" class="text-sm text-slate-600">Location</label>
+            <select id="donateLocation" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3">
+              <option>City General Hospital</option>
+              <option>Community Center</option>
+              <option>Downtown Donation Hub</option>
+              <option>Mobile Blood Drive</option>
+            </select>
+          </div>
+          <div class="grid gap-2 sm:grid-cols-2">
+            <div class="grid gap-1">
+              <label for="donateDate" class="text-sm text-slate-600">Date</label>
+              <input id="donateDate" type="date" required class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3" />
+            </div>
+            <div class="grid gap-1">
+              <label for="donateTime" class="text-sm text-slate-600">Time</label>
+              <input id="donateTime" type="time" required class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3" />
+            </div>
+          </div>
+          <div class="grid gap-1">
+            <label for="bloodType" class="text-sm text-slate-600">Blood type</label>
+            <select id="bloodType" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-3">
+              <option>O+</option><option>O-</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+            </select>
+          </div>
+          <button type="submit" class="mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-5 py-3 text-white shadow-glow hover:brightness-110">
+            Book appointment
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="currentColor"><path d="M13 5l7 7-7 7M5 12h14"/></svg>
+          </button>
+        </form>
+
+        <!-- Success -->
+        <div id="donateSuccess" class="hidden">
+          <div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
+            <h4 class="font-semibold text-lg">You’re booked! 🎉</h4>
+            <p class="text-sm mt-1">We saved the appointment on this device. Add it to your calendar below.</p>
+          </div>
+          <div class="mt-4 text-sm text-slate-700">
+            <div><span class="font-medium">When:</span> <span id="successWhen"></span></div>
+            <div><span class="font-medium">Where:</span> <span id="successWhere"></span></div>
+          </div>
+          <div class="mt-4 flex gap-2">
+            <button id="addCalendarBtn" class="inline-flex items-center justify-center rounded-xl border border-slate-300 px-4 py-2">Add to calendar (.ics)</button>
+            <button id="closeSuccessBtn" class="inline-flex items-center justify-center rounded-xl bg-primary-600 text-white px-4 py-2">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="fixed bottom-0 inset-x-0 bg-amber-100 text-amber-900 p-3 text-center">This site works best with
+      JavaScript enabled.</div>
+  </noscript>
+
+  <!-- Scripts -->
+  <script>
+    // Year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('menuBtn');
+    const mobileMenu = document.getElementById('mobileMenu');
+    menuBtn?.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+
+    // Shrink nav on scroll
+    const nav = document.getElementById('siteNav');
+    const setNav = () => {
+      if (window.scrollY > 10) { nav.classList.add('backdrop-blur', 'bg-white/70', 'shadow'); }
+      else { nav.classList.remove('backdrop-blur', 'bg-white/70', 'shadow'); }
+    }; setNav(); window.addEventListener('scroll', setNav);
+
+    // Reveal on scroll
+    const io = new IntersectionObserver(entries => {
+      for (const e of entries) { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } }
+    }, { threshold: .15 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    // Animated counters
+    const counters = document.querySelectorAll('[data-counter]');
+    const runCounter = (el) => {
+      const target = +el.getAttribute('target');
+      const dur = 1600; const start = performance.now();
+      const step = (t) => {
+        const p = Math.min(1, (t - start) / dur);
+        const val = Math.floor(p * p * (target));
+        el.textContent = val.toLocaleString();
+        if (p < 1) requestAnimationFrame(step);
+      }; requestAnimationFrame(step);
+    };
+    const io2 = new IntersectionObserver(es => { es.forEach(e => { if (e.isIntersecting) { runCounter(e.target); io2.unobserve(e.target); } }) }, { threshold: .7 });
+    counters.forEach(c => io2.observe(c));
+
+    // Carousel
+    const track = document.querySelector('.carousel-track');
+    const dots = Array.from(document.querySelectorAll('.dot'));
+    let idx = 0; const go = (i) => { idx = (i + 3) % 3; track.style.transform = `translateX(-${idx * 100}%)`; dots.forEach((d, j) => { d.classList.toggle('bg-primary-600', j === idx); d.classList.toggle('bg-slate-300', j !== idx); }); };
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    setInterval(() => go(idx + 1), 6000); go(0);
+
+    // FAQ details smooth open/close height (progressive enhancement)
+    document.querySelectorAll('details').forEach(det => {
+      det.addEventListener('toggle', () => {
+        if (det.open) { det.style.animation = 'none'; requestAnimationFrame(() => det.style.animation = 'details-open .3s ease'); }
+      });
+    });
+
+    // Eligibility checker
+    const form = document.getElementById('eligibilityForm');
+    const result = document.getElementById('eligibilityResult');
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const age = +document.getElementById('age').value;
+      const weight = +document.getElementById('weight').value;
+      const days = +document.getElementById('days').value;
+      const well = document.getElementById('well').value === 'yes';
+      const okAge = age >= 17; // varies by region
+      const okWeight = weight >= 50;
+      const okDays = days >= 56;
+      const eligible = okAge && okWeight && okDays && well;
+      const badge = (txt, ok) => `<span class="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs ${ok ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${ok ? '✓' : '!'} ${txt}</span>`;
+      result.innerHTML = `
+        <div class="${eligible ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'} border rounded-2xl p-5">
+          <h3 class="font-semibold text-xl mb-2">${eligible ? 'You appear eligible to donate today!' : 'You may not be eligible right now.'}</h3>
+          <div class="flex flex-wrap gap-2 mb-3">${badge('Age', okAge)}${badge('Weight', okWeight)}${badge('56+ days since last donation', okDays)}${badge('Feeling well', well)}</div>
+          <p class="text-slate-600">${eligible ? 'Bring a photo ID, drink water, and have a healthy meal beforehand.' : 'Requirements vary by region; please contact your local center for a personalized screening.'}</p>
+        </div>`;
+    });
+  </script>
+  <style>
+    @keyframes details-open {
+      from {
+        opacity: .6;
+        transform: translateY(-2px)
+      }
+
+      to {
+        opacity: 1;
+        transform: none
+      }
+    }
+  </style>
+
+  <script>
+    // Donate modal + booking (front-end MVP)
+    (function(){
+      const modal = document.getElementById('donateModal');
+      const form = document.getElementById('donateForm');
+      const success = document.getElementById('donateSuccess');
+      const addCal = document.getElementById('addCalendarBtn');
+      const closeBtn = document.getElementById('closeDonate');
+      const closeSuccess = document.getElementById('closeSuccessBtn');
+      const whenOut = document.getElementById('successWhen');
+      const whereOut = document.getElementById('successWhere');
+      const dateEl = document.getElementById('donateDate');
+      const timeEl = document.getElementById('donateTime');
+      const locEl  = document.getElementById('donateLocation');
+      const nameEl = document.getElementById('donorName');
+      const emailEl= document.getElementById('donorEmail');
+      let latest = null;
+
+      // helpers
+      const open = ()=>{ modal.classList.remove('hidden'); document.body.classList.add('overflow-hidden'); };
+      const close = ()=>{ modal.classList.add('hidden'); document.body.classList.remove('overflow-hidden'); form.classList.remove('hidden'); success.classList.add('hidden'); };
+      const today = new Date();
+      dateEl.min = today.toISOString().split('T')[0];
+
+      // intercept all "Donate" CTAs that point to #donate
+      document.querySelectorAll('a[href="#donate"]').forEach(a=>{
+        a.addEventListener('click', (e)=>{ e.preventDefault(); open(); });
+      });
+
+      // backdrop + close buttons + ESC
+      modal.addEventListener('click', (e)=>{ if(e.target.hasAttribute('data-backdrop')) close(); });
+      closeBtn.addEventListener('click', close);
+      document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && !modal.classList.contains('hidden')) close(); });
+      closeSuccess.addEventListener('click', close);
+
+      function fmtDateTimeLocal(d){
+        const opts = {weekday:'short', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'};
+        return d.toLocaleString(undefined, opts);
+      }
+      function pad(n){ return String(n).padStart(2,'0'); }
+      function toICSDate(d){ // UTC in YYYYMMDDTHHMMSSZ
+        return d.getUTCFullYear()+pad(d.getUTCMonth()+1)+pad(d.getUTCDate())+'T'+pad(d.getUTCHours())+pad(d.getUTCMinutes())+pad(d.getUTCSeconds())+'Z';
+      }
+      function downloadICS(b){
+        const start = new Date(b.start);
+        const end = new Date(start.getTime()+60*60*1000); // 1 hour
+        const ics = [
+          'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//LifeStream//EN','BEGIN:VEVENT',
+          'UID:'+Date.now()+'@lifestream','DTSTAMP:'+toICSDate(new Date()),
+          'DTSTART:'+toICSDate(start),'DTEND:'+toICSDate(end),
+          'SUMMARY:Blood Donation Appointment',
+          'LOCATION:'+b.location,
+          'DESCRIPTION:'+'Donor: '+b.name+' | Blood type: '+b.bloodType,
+          'END:VEVENT','END:VCALENDAR' ].join('\r\n');
+        const blob = new Blob([ics], {type: 'text/calendar'});
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'blood-donation.ics'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+      }
+
+      form.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const [y,m,d] = dateEl.value.split('-').map(Number);
+        const [hh,mm] = timeEl.value.split(':').map(Number);
+        const start = new Date(y, m-1, d, hh, mm);
+        latest = {
+          name: nameEl.value.trim(),
+          email: emailEl.value.trim(),
+          phone: document.getElementById('donorPhone').value.trim(),
+          location: locEl.value,
+          bloodType: document.getElementById('bloodType').value,
+          start: start.toISOString()
+        };
+        // persist locally
+        const list = JSON.parse(localStorage.getItem('appointments')||'[]');
+        list.push(latest); localStorage.setItem('appointments', JSON.stringify(list));
+        // success view
+        whenOut.textContent = fmtDateTimeLocal(start);
+        whereOut.textContent = latest.location;
+        form.classList.add('hidden'); success.classList.remove('hidden');
+      });
+
+      addCal.addEventListener('click', ()=>{ if(latest) downloadICS(latest); });
+    })();
+  </script>
+
+</body>
+
+</html>

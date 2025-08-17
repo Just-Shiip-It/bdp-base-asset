@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifeStream — Book a Donation</title>
+  <meta name="description"
+    content="Find a center, pick a time, answer quick questions, and confirm your donation appointment." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: { 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 800: '#9f1239', 900: '#881337' }, ink: '#0f172a' }, boxShadow: { glow: '0 10px 30px -5px rgba(225,29,72,.35), 0 8px 12px -6px rgba(0,0,0,.2)' } } } }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      scrollbar-gutter: stable
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow-x: hidden
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #fb7185 #ffe4e6
+    }
+
+    ::-webkit-scrollbar {
+      width: 12px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #fff1f2
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      border-radius: 9999px;
+      border: 3px solid #fff1f2
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #f43f5e, #be123c)
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-rose-50 via-white to-rose-50 text-slate-800 min-h-screen relative">
+  <header class="sticky top-0 z-40 backdrop-blur bg-white/60">
+    <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+      <a href="dashboard.html" class="flex items-center gap-2">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white shadow-glow">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+            <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-ink">LifeStream</span>
+      </a>
+      <a href="appointments.html"
+        class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/60 px-4 py-2 text-ink backdrop-blur hover:bg-white transition">My
+        appointments</a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-6 py-8">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-ink">Book a donation</h1>
+
+    <!-- Stepper -->
+    <ol class="mt-4 flex items-center gap-3 text-sm" id="stepper">
+      <li class="step active">1. Choose center</li>
+      <li class="step">2. Pick time</li>
+      <li class="step">3. Pre‑screening</li>
+      <li class="step">4. Confirm</li>
+    </ol>
+
+    <!-- Step 1: Location selection -->
+    <section id="step1" class="mt-6 grid gap-6 md:grid-cols-2">
+      <div class="rounded-3xl border border-slate-200 bg-white/80 p-4 backdrop-blur">
+        <div class="rounded-2xl bg-slate-200/60 h-72 grid place-items-center text-slate-600">Map placeholder</div>
+      </div>
+      <div class="grid gap-3">
+        <article class="center-card" data-name="City General Hospital">
+          <h3 class="title">City General Hospital</h3>
+          <p class="meta">1.2 mi • Today 2:00–5:00 PM</p>
+          <button class="select">Select</button>
+        </article>
+        <article class="center-card" data-name="Community Center">
+          <h3 class="title">Community Center</h3>
+          <p class="meta">3.4 mi • Tomorrow 10:00–1:00 PM</p>
+          <button class="select">Select</button>
+        </article>
+        <article class="center-card" data-name="Downtown Donation Hub">
+          <h3 class="title">Downtown Donation Hub</h3>
+          <p class="meta">4.1 mi • Weekdays 9:00–4:00 PM</p>
+          <button class="select">Select</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Step 2: Date & time -->
+    <section id="step2" class="mt-6 hidden">
+      <div class="rounded-3xl border border-slate-200 bg-white/80 p-6 backdrop-blur">
+        <h3 class="font-semibold text-ink">Pick a date</h3>
+        <input id="date" type="date" class="mt-2 rounded-xl border border-slate-300 bg-white/80 px-4 py-3" />
+        <h3 class="mt-4 font-semibold text-ink">Choose a time</h3>
+        <div id="times" class="mt-2 flex flex-wrap gap-2"></div>
+        <div class="mt-4 flex items-center justify-between">
+          <button class="secondary" id="back1">Back</button>
+          <button class="primary" id="toStep3" disabled>Continue</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 3: Pre-screening -->
+    <section id="step3" class="mt-6 hidden">
+      <form class="rounded-3xl border border-slate-200 bg-white/80 p-6 backdrop-blur grid gap-4" id="screenForm">
+        <h3 class="font-semibold text-ink">Quick pre‑screening</h3>
+        <p class="text-sm text-slate-600">Answer a few questions to ensure you can donate today.</p>
+        <label class="q">Have you donated in the last 56 days?
+          <select class="a" required>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </label>
+        <label class="q">Do you feel well today?
+          <select class="a" required>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        </label>
+        <label class="q">Any new medications?
+          <select class="a" required>
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </label>
+        <div class="mt-2 flex items-center justify-between">
+          <button class="secondary" id="back2" type="button">Back</button>
+          <button class="primary" id="toStep4">Review details</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Step 4: Confirmation -->
+    <section id="step4" class="mt-6 hidden">
+      <div class="rounded-3xl border border-slate-200 bg-white/80 p-6 backdrop-blur grid gap-3">
+        <h3 class="font-semibold text-ink">Confirm your appointment</h3>
+        <div class="grid gap-1 text-sm">
+          <div><span class="label">Center:</span> <span id="outCenter"></span></div>
+          <div><span class="label">When:</span> <span id="outWhen"></span></div>
+        </div>
+        <div class="mt-2 flex items-center justify-between">
+          <button class="secondary" id="back3">Back</button>
+          <button class="primary" id="confirm">Confirm & save</button>
+        </div>
+      </div>
+      <p class="mt-6 text-center text-xs text-slate-500">© <span id="year"></span> LifeStream</p>
+    </section>
+  </main>
+
+  <style>
+    .step {
+      padding: .4rem .7rem;
+      border-radius: 9999px;
+      background: #fff1f2;
+      border: 1px solid #ffe4e6;
+      color: #9f1239
+    }
+
+    .step.active {
+      background: #fb7185;
+      color: white;
+      border-color: #fb7185
+    }
+
+    .center-card {
+      display: grid;
+      gap: .25rem;
+      padding: 1rem;
+      border-radius: 1rem;
+      border: 1px solid rgba(100, 116, 139, .25);
+      background: rgba(255, 255, 255, .8)
+    }
+
+    .center-card .title {
+      font-weight: 700;
+      color: #0f172a
+    }
+
+    .center-card .meta {
+      font-size: .9rem;
+      color: #475569
+    }
+
+    .center-card .select {
+      justify-self: start;
+      margin-top: .25rem;
+      border-radius: .75rem;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      padding: .5rem 1rem
+    }
+
+    .primary {
+      border-radius: .75rem;
+      background: linear-gradient(90deg, #e11d48, #fb7185);
+      color: #fff;
+      padding: .6rem 1rem;
+      box-shadow: 0 10px 30px -5px rgba(225, 29, 72, .35), 0 8px 12px -6px rgba(0, 0, 0, .2)
+    }
+
+    .secondary {
+      border-radius: .75rem;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      padding: .6rem 1rem
+    }
+
+    .label {
+      display: inline-block;
+      min-width: 4.5rem;
+      color: #475569
+    }
+  </style>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Step control helpers
+    const steps = ['step1', 'step2', 'step3', 'step4'];
+    function go(i) { steps.forEach((id, idx) => { document.getElementById(id).classList.toggle('hidden', idx !== i); document.querySelectorAll('#stepper .step')[idx].classList.toggle('active', idx <= i); }); }
+
+    // Step 1
+    let selectedCenter = null;
+    document.querySelectorAll('.center-card .select').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const card = e.target.closest('.center-card');
+        selectedCenter = card.dataset.name; go(1);
+        // seed default times for tomorrow
+        const dateEl = document.getElementById('date');
+        const tmr = new Date(Date.now() + 24 * 60 * 60 * 1000); dateEl.min = tmr.toISOString().split('T')[0]; dateEl.value = tmr.toISOString().split('T')[0];
+        populateTimes();
+      });
+    });
+
+    // Step 2
+    const timesEl = document.getElementById('times');
+    const toStep3 = document.getElementById('toStep3');
+    let selectedTime = null; let selectedDateStr = '';
+    function populateTimes() {
+      timesEl.innerHTML = '';
+      const base = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '13:00', '14:00', '15:00'];
+      base.forEach(t => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.className = 'secondary';
+        b.addEventListener('click', () => { selectedTime = t;[...timesEl.children].forEach(x => x.classList.remove('ring', 'ring-primary-500')); b.classList.add('ring', 'ring-primary-500'); toStep3.disabled = false; });
+        timesEl.appendChild(b);
+      });
+    }
+    document.getElementById('date').addEventListener('change', () => { populateTimes(); });
+    document.getElementById('back1').addEventListener('click', () => { go(0); });
+    toStep3.addEventListener('click', () => { selectedDateStr = document.getElementById('date').value; go(2); });
+
+    // Step 3
+    document.getElementById('back2').addEventListener('click', () => { go(1); });
+    document.getElementById('screenForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const answers = [...document.querySelectorAll('#screenForm .a')].map(s => s.value);
+      // Simple rule: allow if answers are [no, yes, no]
+      const ok = (answers[0] === 'no' && answers[1] === 'yes' && answers[2] === 'no');
+      if (!ok) { alert('You may not be eligible to donate today based on your answers.'); return; }
+      // Fill review
+      const when = new Date(selectedDateStr + 'T' + selectedTime + ':00');
+      document.getElementById('outCenter').textContent = selectedCenter;
+      document.getElementById('outWhen').textContent = when.toLocaleString();
+      go(3);
+    });
+
+    // Step 4
+    document.getElementById('back3').addEventListener('click', () => { go(2); });
+    document.getElementById('confirm').addEventListener('click', () => {
+      const appt = { center: selectedCenter, start: new Date(selectedDateStr + 'T' + selectedTime + ':00').toISOString(), status: 'upcoming' };
+      const list = JSON.parse(localStorage.getItem('appointments') || '[]');
+      list.push(appt); localStorage.setItem('appointments', JSON.stringify(list));
+      alert('Appointment saved!'); window.location.href = 'appointments.html';
+    });
+  </script>
+</body>
+
+</html>

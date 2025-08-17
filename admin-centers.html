@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifeStream Admin — Center Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: { 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 800: '#9f1239', 900: '#881337' }, ink: '#0f172a' }, boxShadow: { glow: '0 10px 30px -5px rgba(225,29,72,.35), 0 8px 12px -6px rgba(0,0,0,.2)' } } } }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      scrollbar-gutter: stable
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow-x: hidden
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #fb7185 #ffe4e6
+    }
+
+    ::-webkit-scrollbar {
+      width: 12px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #fff1f2
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      border-radius: 9999px;
+      border: 3px solid #fff1f2
+    }
+
+    .card {
+      border-radius: 1.25rem;
+      border: 1px solid rgba(100, 116, 139, .25);
+      background: rgba(255, 255, 255, .8);
+      backdrop-filter: blur(8px)
+    }
+
+    .chip {
+      border-radius: 9999px;
+      padding: .2rem .5rem;
+      font-size: .75rem
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-rose-50 via-white to-rose-50 text-slate-800 min-h-screen relative">
+  <header class="sticky top-0 z-40 backdrop-blur bg-white/70">
+    <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white shadow-glow">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+            <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-ink">Center Management</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a class="text-slate-600 hover:text-ink" href="admin-dashboard.html">Dashboard</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-donors.html">Donors</a>
+        <a class="font-semibold text-ink" href="admin-centers.html">Centers</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-inventory.html">Inventory</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-reports.html">Reports</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <input placeholder="Search…" class="hidden md:block rounded-xl border border-slate-300 bg-white/80 px-4 py-2" />
+        <div
+          class="h-9 w-9 rounded-full bg-gradient-to-br from-primary-400 to-rose-400 ring-2 ring-white grid place-items-center text-white font-semibold">
+          SA</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-6 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl md:text-3xl font-extrabold text-ink">Centers</h1>
+      <div class="flex items-center gap-2 text-sm">
+        <label class="hidden sm:block text-slate-600">Status</label>
+        <select id="filterStatus" class="rounded-xl border border-slate-300 bg-white/80 px-3 py-2">
+          <option value="all" selected>All</option>
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select>
+        <button id="addCenter" class="rounded-xl bg-primary-600 text-white px-4 py-2 shadow-glow">Add center</button>
+      </div>
+    </div>
+
+    <!-- View toggle -->
+    <section class="mt-4 card p-4 flex items-center justify-between">
+      <div class="flex gap-2 text-sm">
+        <button id="viewMap" class="rounded-xl border border-slate-300 bg-white px-3 py-2">Map view</button>
+        <button id="viewTable" class="rounded-xl border border-slate-300 bg-white px-3 py-2">Table view</button>
+      </div>
+      <div class="flex gap-2 text-xs text-slate-600">
+        <span class="chip bg-emerald-100 text-emerald-700">Active</span>
+        <span class="chip bg-slate-100 text-slate-700">Inactive</span>
+      </div>
+    </section>
+
+    <!-- Map view -->
+    <section id="mapSec" class="mt-6 card p-4">
+      <div class="rounded-2xl bg-slate-200/60 h-80 grid place-items-center text-slate-600">Map placeholder</div>
+      <div id="mapLegend" class="mt-3 flex flex-wrap gap-2 text-xs">
+        <!-- badges will render here -->
+      </div>
+    </section>
+
+    <!-- Table view -->
+    <section id="tableSec" class="mt-6 card p-0 overflow-hidden hidden">
+      <div class="overflow-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-rose-50/80 text-slate-600">
+            <tr>
+              <th class="px-4 py-3 text-left">Center</th>
+              <th class="px-4 py-3 text-left">Location</th>
+              <th class="px-4 py-3 text-left">Capacity/day</th>
+              <th class="px-4 py-3 text-left">Status</th>
+              <th class="px-4 py-3 text-left">Admins</th>
+              <th class="px-4 py-3 text-left">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Drawer for Add/Edit/Admin assignment -->
+    <aside id="drawer"
+      class="fixed top-0 right-0 h-full w-full sm:w-[480px] bg-white/95 backdrop-blur border-l border-slate-200 shadow-2xl translate-x-full transition-transform z-50">
+      <div class="p-5 flex items-center justify-between">
+        <h3 id="drawerTitle" class="font-semibold text-ink">Center</h3>
+        <button id="closeDrawer" class="rounded-full border border-slate-200 h-9 w-9 grid place-items-center">×</button>
+      </div>
+      <form id="centerForm" class="px-5 pb-6 grid gap-3 text-sm">
+        <label class="grid gap-1">Center name
+          <input id="fName" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-2" required />
+        </label>
+        <label class="grid gap-1">Address
+          <input id="fAddr" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-2" required />
+        </label>
+        <label class="grid gap-1">Capacity per day
+          <input id="fCap" type="number" min="0" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-2"
+            required />
+        </label>
+        <label class="grid gap-1">Status
+          <select id="fStatus" class="rounded-xl border border-slate-300 bg-white/80 px-4 py-2">
+            <option>active</option>
+            <option>inactive</option>
+          </select>
+        </label>
+        <div class="mt-2">
+          <div class="text-xs text-slate-600 mb-1">Admins</div>
+          <div id="adminList" class="grid gap-2">
+            <!-- assigned admins -->
+          </div>
+          <div class="mt-2 flex gap-2">
+            <input id="addAdminName" placeholder="Admin name"
+              class="rounded-xl border border-slate-300 bg-white/80 px-3 py-2 flex-1" />
+            <button id="addAdminBtn" type="button"
+              class="rounded-xl border border-slate-300 bg-white px-3 py-2">Add</button>
+          </div>
+        </div>
+        <div class="mt-2 flex gap-2 justify-end">
+          <button id="deleteBtn" type="button"
+            class="rounded-xl border border-rose-200 bg-rose-50 text-rose-700 px-4 py-2">Deactivate</button>
+          <button class="rounded-xl bg-primary-600 text-white px-4 py-2 shadow-glow">Save</button>
+        </div>
+      </form>
+    </aside>
+
+    <p class="mt-10 text-center text-xs text-slate-500">© <span id="year"></span> LifeStream Admin</p>
+  </main>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Synthetic centers for UI
+    let centers = [
+      { id: 'C100', name: 'City General Hospital', addr: '100 Main St, Metro City', cap: 120, status: 'active', admins: ['Dana', 'Chris'] },
+      { id: 'C101', name: 'Community Center', addr: '42 Oak Ave, Westside', cap: 80, status: 'active', admins: ['Liam'] },
+      { id: 'C102', name: 'Downtown Donation Hub', addr: '200 Market Rd, Downtown', cap: 150, status: 'inactive', admins: ['Mila', 'Sam'] },
+      { id: 'C103', name: 'Lakeside Clinic', addr: '9 Lake Dr, Lakeside', cap: 60, status: 'active', admins: [] }
+    ];
+
+    // View toggle
+    const mapSec = document.getElementById('mapSec');
+    const tableSec = document.getElementById('tableSec');
+    document.getElementById('viewMap').addEventListener('click', () => { mapSec.classList.remove('hidden'); tableSec.classList.add('hidden'); });
+    document.getElementById('viewTable').addEventListener('click', () => { tableSec.classList.remove('hidden'); mapSec.classList.add('hidden'); });
+
+    // Filter
+    document.getElementById('filterStatus').addEventListener('change', render);
+
+    function render() {
+      // map badges
+      const legend = document.getElementById('mapLegend'); legend.innerHTML = '';
+      centers.forEach(c => {
+        const b = document.createElement('span');
+        b.className = 'chip ' + (c.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700');
+        b.textContent = c.name; legend.appendChild(b);
+      });
+      // table
+      const f = document.getElementById('filterStatus').value;
+      const rows = document.getElementById('rows'); rows.innerHTML = '';
+      centers.filter(c => f === 'all' || c.status === f).forEach(c => {
+        const tr = document.createElement('tr'); tr.className = 'hover:bg-white';
+        const badge = c.status === 'active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700';
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-left font-semibold text-ink">${c.name}<div class="text-xs text-slate-500">${c.id}</div></td>
+          <td class="px-4 py-3 text-left">${c.addr}</td>
+          <td class="px-4 py-3 text-left">${c.cap}</td>
+          <td class="px-4 py-3 text-left"><span class="chip ${badge}">${c.status}</span></td>
+          <td class="px-4 py-3 text-left">${c.admins.map(a => `<span class='chip bg-slate-100 text-slate-700 mr-1'>${a}</span>`).join('')}</td>
+          <td class="px-4 py-3 text-left">
+            <div class="inline-flex gap-2">
+              <button class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs" data-act="assign">Assign admins</button>
+              <button class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs" data-act="edit">Edit</button>
+            </div>
+          </td>`;
+        tr.querySelector('[data-act="assign"]').addEventListener('click', () => openDrawer('assign', c));
+        tr.querySelector('[data-act="edit"]').addEventListener('click', () => openDrawer('edit', c));
+        rows.appendChild(tr);
+      });
+    }
+
+    // Drawer + CRUD
+    const drawer = document.getElementById('drawer');
+    let current = null; let mode = 'add';
+
+    document.getElementById('addCenter').addEventListener('click', () => { openDrawer('add'); });
+    document.getElementById('closeDrawer').addEventListener('click', () => drawer.style.transform = 'translateX(100%)');
+
+    function openDrawer(m, c) {
+      mode = m; current = c || { id: 'C' + Math.floor(Math.random() * 1000), name: '', addr: '', cap: 0, status: 'active', admins: [] };
+      drawer.style.transform = 'translateX(0)';
+      document.getElementById('drawerTitle').textContent = m === 'add' ? 'Add center' : m === 'edit' ? 'Edit center' : 'Assign admins';
+      document.getElementById('fName').value = current.name;
+      document.getElementById('fAddr').value = current.addr;
+      document.getElementById('fCap').value = current.cap;
+      document.getElementById('fStatus').value = current.status;
+      document.getElementById('deleteBtn').style.display = (m === 'edit') ? 'inline-flex' : 'none';
+      renderAdmins();
+    }
+
+    function renderAdmins() {
+      const box = document.getElementById('adminList'); box.innerHTML = '';
+      current.admins.forEach((a, idx) => {
+        const row = document.createElement('div'); row.className = 'flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2';
+        row.innerHTML = `<span>${a}</span><button data-i="${idx}" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs">Remove</button>`;
+        row.querySelector('button').addEventListener('click', (e) => { const i = +e.target.dataset.i; current.admins.splice(i, 1); renderAdmins(); });
+        box.appendChild(row);
+      });
+    }
+
+    document.getElementById('addAdminBtn').addEventListener('click', () => {
+      const inp = document.getElementById('addAdminName'); const v = inp.value.trim(); if (!v) return;
+      current.admins.push(v); inp.value = ''; renderAdmins();
+    });
+
+    document.getElementById('centerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      current.name = document.getElementById('fName').value.trim();
+      current.addr = document.getElementById('fAddr').value.trim();
+      current.cap = +document.getElementById('fCap').value;
+      current.status = document.getElementById('fStatus').value;
+      if (mode === 'add') { centers.push(current); }
+      drawer.style.transform = 'translateX(100%)';
+      render();
+    });
+
+    document.getElementById('deleteBtn').addEventListener('click', () => {
+      if (mode !== 'edit') return; current.status = 'inactive'; render(); drawer.style.transform = 'translateX(100%)';
+    });
+
+    render();
+  </script>
+</body>
+
+</html>

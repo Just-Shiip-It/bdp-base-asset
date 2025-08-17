@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifeStream Admin — National Dashboard</title>
+  <meta name="description" content="Super-Admin overview: KPIs, alerts, centers performance, and inventory heatmap." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: { 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 800: '#9f1239', 900: '#881337' }, ink: '#0f172a' }, boxShadow: { glow: '0 10px 30px -5px rgba(225,29,72,.35), 0 8px 12px -6px rgba(0,0,0,.2)' } } } }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      scrollbar-gutter: stable
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow-x: hidden
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #fb7185 #ffe4e6
+    }
+
+    ::-webkit-scrollbar {
+      width: 12px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #fff1f2
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      border-radius: 9999px;
+      border: 3px solid #fff1f2
+    }
+
+    .card {
+      border-radius: 1.25rem;
+      border: 1px solid rgba(100, 116, 139, .25);
+      background: rgba(255, 255, 255, .8);
+      backdrop-filter: blur(8px)
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-rose-50 via-white to-rose-50 text-slate-800 min-h-screen relative">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 backdrop-blur bg-white/70">
+    <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white shadow-glow">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+            <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-ink">LifeStream Admin</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a class="font-semibold text-ink" href="admin-dashboard.html">Dashboard</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-donors.html">Donors</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-centers.html">Centers</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-inventory.html">Inventory</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-reports.html">Reports</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <input placeholder="Search…" class="hidden md:block rounded-xl border border-slate-300 bg-white/80 px-4 py-2" />
+        <div
+          class="h-9 w-9 rounded-full bg-gradient-to-br from-primary-400 to-rose-400 ring-2 ring-white grid place-items-center text-white font-semibold">
+          SA</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-6 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl md:text-3xl font-extrabold text-ink">National Dashboard</h1>
+      <div class="flex items-center gap-2 text-sm">
+        <label class="hidden sm:block text-slate-600">Range</label>
+        <select id="range" class="rounded-xl border border-slate-300 bg-white/80 px-3 py-2">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="card p-5">
+        <div class="text-sm text-slate-600">Today’s donations</div>
+        <div class="mt-1 flex items-end gap-2">
+          <div id="kpiToday" class="text-3xl font-extrabold text-ink">0</div>
+          <span class="text-emerald-700 text-xs bg-emerald-100 px-2 py-1 rounded-full">+8% vs. avg</span>
+        </div>
+      </div>
+      <div class="card p-5">
+        <div class="text-sm text-slate-600">Upcoming schedules</div>
+        <div class="mt-1 flex items-end gap-2">
+          <div id="kpiUpcoming" class="text-3xl font-extrabold text-ink">0</div>
+          <span class="text-sky-700 text-xs bg-sky-100 px-2 py-1 rounded-full">Next 7 days</span>
+        </div>
+      </div>
+      <div class="card p-5">
+        <div class="text-sm text-slate-600">Active donors</div>
+        <div class="mt-1 flex items-end gap-2">
+          <div id="kpiActive" class="text-3xl font-extrabold text-ink">0</div>
+          <span class="text-slate-600 text-xs">last 90 days</span>
+        </div>
+      </div>
+      <div class="card p-5">
+        <div class="text-sm text-slate-600">Low stock centers</div>
+        <div class="mt-1 flex items-end gap-2">
+          <div id="kpiLow" class="text-3xl font-extrabold text-rose-700">0</div>
+          <span class="text-rose-700 text-xs bg-rose-100 px-2 py-1 rounded-full">Below threshold</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts row: Donations trend + Stock levels -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Donations trend</h3>
+          <div class="text-xs text-slate-500" id="trendSubtitle">Last 30 days</div>
+        </div>
+        <canvas id="donationsChart" class="mt-3 h-56 w-full"></canvas>
+      </div>
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Stock levels by blood group</h3>
+          <div class="text-xs text-slate-500">Nationwide</div>
+        </div>
+        <div class="mt-3 grid grid-cols-4 gap-2 text-center">
+          <div class="p-3 rounded-xl bg-emerald-50 text-emerald-800">
+            <div class="text-lg font-extrabold" id="sOpos">--</div>
+            <div class="text-xs">O+</div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 text-amber-800">
+            <div class="text-lg font-extrabold" id="sOneg">--</div>
+            <div class="text-xs">O-</div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 text-emerald-800">
+            <div class="text-lg font-extrabold" id="sApos">--</div>
+            <div class="text-xs">A+</div>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 text-rose-800">
+            <div class="text-lg font-extrabold" id="sAneg">--</div>
+            <div class="text-xs">A-</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alerts + Leaderboards -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Low stock alerts</h3>
+          <button id="filterCritical"
+            class="rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs px-2 py-1">Critical only</button>
+        </div>
+        <ul id="alerts" class="mt-3 grid gap-2 text-sm"></ul>
+      </div>
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Top performing centers</h3>
+          <div class="text-xs text-slate-500">Last 30 days</div>
+        </div>
+        <div class="mt-3 grid gap-2" id="leaders"></div>
+      </div>
+    </section>
+
+    <!-- Heatmap -->
+    <section class="mt-6 card p-5">
+      <div class="flex items-center justify-between">
+        <h3 class="font-semibold text-ink">Donations heatmap</h3>
+        <div class="text-xs text-slate-500">By center (synthetic data)</div>
+      </div>
+      <div id="heatmap" class="mt-3 grid grid-cols-12 gap-1"></div>
+      <div class="mt-3 flex items-center gap-2 text-xs">
+        <span class="w-6 h-3 rounded" style="background:#fee2e2"></span>
+        <span class="w-6 h-3 rounded" style="background:#fca5a5"></span>
+        <span class="w-6 h-3 rounded" style="background:#fb7185"></span>
+        <span class="w-6 h-3 rounded" style="background:#e11d48"></span>
+        <span class="text-slate-600">Low → High</span>
+      </div>
+    </section>
+
+    <p class="mt-10 text-center text-xs text-slate-500">© <span id="year"></span> LifeStream Admin</p>
+  </main>
+
+  <!-- Lightweight charts via Chart.js CDN (for demo UI only) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Generate synthetic data for UI
+    function rand(n, m) { return Math.floor(Math.random() * (m - n + 1)) + n; }
+    function series(days) { const a = []; for (let i = days - 1; i >= 0; i--) { a.push({ x: new Date(Date.now() - i * 86400000), y: rand(40, 180) }); } return a; }
+
+    const rangeSel = document.getElementById('range');
+    let chart;
+    function renderCharts(days) {
+      const data = series(days);
+      const labels = data.map(d => d.x.toLocaleDateString());
+      const values = data.map(d => d.y);
+      document.getElementById('trendSubtitle').textContent = `Last ${days} days`;
+      if (chart) chart.destroy();
+      chart = new Chart(document.getElementById('donationsChart').getContext('2d'), {
+        type: 'line', data: {
+          labels, datasets: [{
+            label: 'Donations', data: values, fill: true, tension: .35,
+            backgroundColor: 'rgba(244,63,94,.15)', borderColor: '#f43f5e', borderWidth: 2, pointRadius: 0
+          }]
+        },
+        options: {
+          plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.formattedValue} donations` } } },
+          scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(148,163,184,.2)' } } }
+        }
+      });
+      // KPIs
+      document.getElementById('kpiToday').textContent = rand(120, 220);
+      document.getElementById('kpiUpcoming').textContent = rand(350, 600);
+      document.getElementById('kpiActive').textContent = (rand(40, 70) * 1000).toLocaleString();
+      const low = rand(3, 12); document.getElementById('kpiLow').textContent = low;
+      // Stocks
+      document.getElementById('sOpos').textContent = rand(60, 120);
+      document.getElementById('sOneg').textContent = rand(12, 40);
+      document.getElementById('sApos').textContent = rand(45, 100);
+      document.getElementById('sAneg').textContent = rand(10, 35);
+    }
+
+    rangeSel.addEventListener('change', () => renderCharts(+rangeSel.value));
+    renderCharts(+rangeSel.value);
+
+    // Alerts
+    const centers = ['City General', 'Community Center', 'Downtown Hub', 'Lakeside Clinic', 'Uptown Health', 'Central Hospital', 'Northside Mobile'];
+    function renderAlerts(criticalOnly = false) {
+      const list = document.getElementById('alerts'); list.innerHTML = '';
+      centers.forEach(c => {
+        const lvl = rand(0, 100); // percent of target stock
+        const critical = lvl < 20; const warn = lvl < 40;
+        if (criticalOnly && !critical) return;
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between rounded-xl px-3 py-2 ' + (critical ? 'bg-rose-100 text-rose-800' : warn ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-800');
+        li.innerHTML = `<span>${c}</span><span class="text-xs">${lvl}% of target</span>`; list.appendChild(li);
+      });
+    }
+    document.getElementById('filterCritical').addEventListener('click', (e) => { const on = e.target.dataset.on === '1'; e.target.dataset.on = on ? '0' : '1'; e.target.textContent = on ? 'Critical only' : 'Show all'; renderAlerts(!on); });
+    renderAlerts(false);
+
+    // Leaders
+    function renderLeaders() {
+      const box = document.getElementById('leaders'); box.innerHTML = '';
+      const data = centers.map(name => ({ name, total: rand(180, 1200) })).sort((a, b) => b.total - a.total).slice(0, 5);
+      data.forEach((d, i) => {
+        const row = document.createElement('div'); row.className = 'flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3';
+        row.innerHTML = `<div class="flex items-center gap-3"><span class="h-8 w-8 grid place-items-center rounded-full ${i < 3 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600'}">${i + 1}</span><span class="font-semibold text-ink">${d.name}</span></div><div class="text-slate-700">${d.total.toLocaleString()} donations</div>`;
+        box.appendChild(row);
+      });
+    }
+    renderLeaders();
+
+    // Heatmap (12 columns = months; 8 rows = top centers)
+    function renderHeat() {
+      const hm = document.getElementById('heatmap'); hm.innerHTML = '';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 12; c++) {
+          const v = rand(0, 100);
+          const cell = document.createElement('div'); cell.title = `${centers[r % centers.length]} — ${v} donations`;
+          cell.className = 'h-6 rounded'; cell.style.background = v < 25 ? '#fee2e2' : v < 50 ? '#fca5a5' : v < 75 ? '#fb7185' : '#e11d48';
+          hm.appendChild(cell);
+        }
+      }
+    }
+    renderHeat();
+  </script>
+</body>
+
+</html>

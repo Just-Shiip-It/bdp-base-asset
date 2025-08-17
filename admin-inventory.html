@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifeStream Admin — Inventory Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: { 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 800: '#9f1239', 900: '#881337' }, ink: '#0f172a' }, boxShadow: { glow: '0 10px 30px -5px rgba(225,29,72,.35), 0 8px 12px -6px rgba(0,0,0,.2)' } } } }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      scrollbar-gutter: stable
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow-x: hidden
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #fb7185 #ffe4e6
+    }
+
+    ::-webkit-scrollbar {
+      width: 12px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #fff1f2
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      border-radius: 9999px;
+      border: 3px solid #fff1f2
+    }
+
+    .card {
+      border-radius: 1.25rem;
+      border: 1px solid rgba(100, 116, 139, .25);
+      background: rgba(255, 255, 255, .8);
+      backdrop-filter: blur(8px)
+    }
+
+    .chip {
+      border-radius: 9999px;
+      padding: .2rem .5rem;
+      font-size: .75rem
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-rose-50 via-white to-rose-50 text-slate-800 min-h-screen relative">
+  <header class="sticky top-0 z-40 backdrop-blur bg-white/70">
+    <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white shadow-glow">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+            <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-ink">Inventory Management</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a class="text-slate-600 hover:text-ink" href="admin-dashboard.html">Dashboard</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-donors.html">Donors</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-centers.html">Centers</a>
+        <a class="font-semibold text-ink" href="admin-inventory.html">Inventory</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-reports.html">Reports</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <input placeholder="Search…" class="hidden md:block rounded-xl border border-slate-300 bg-white/80 px-4 py-2" />
+        <div
+          class="h-9 w-9 rounded-full bg-gradient-to-br from-primary-400 to-rose-400 ring-2 ring-white grid place-items-center text-white font-semibold">
+          SA</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-6 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl md:text-3xl font-extrabold text-ink">Inventory</h1>
+      <div class="flex items-center gap-2 text-sm">
+        <select id="selRegion" class="rounded-xl border border-slate-300 bg-white/80 px-3 py-2">
+          <option value="all" selected>All regions</option>
+          <option>North</option>
+          <option>South</option>
+          <option>East</option>
+          <option>West</option>
+        </select>
+        <select id="selType" class="rounded-xl border border-slate-300 bg-white/80 px-3 py-2">
+          <option value="all" selected>All blood types</option>
+          <option>O+</option>
+          <option>O-</option>
+          <option>A+</option>
+          <option>A-</option>
+          <option>B+</option>
+          <option>B-</option>
+          <option>AB+</option>
+          <option>AB-</option>
+        </select>
+        <select id="range" class="rounded-xl border border-slate-300 bg-white/80 px-3 py-2">
+          <option value="7">Last 7 days</option>
+          <option value="30" selected>Last 30 days</option>
+          <option value="90">Last 90 days</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- KPI tiles -->
+    <section class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="card p-5">
+        <div class="text-sm text-slate-600">Total units</div>
+        <div id="kTotal" class="text-3xl font-extrabold text-ink mt-1">0</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-sm text-slate-600">Expiring in 7 days</div>
+        <div id="kExpiring" class="text-3xl font-extrabold text-amber-700 mt-1">0</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-sm text-slate-600">Critical shortages</div>
+        <div id="kCritical" class="text-3xl font-extrabold text-rose-700 mt-1">0</div>
+      </div>
+      <div class="card p-5">
+        <div class="text-sm text-slate-600">Surplus centers</div>
+        <div id="kSurplus" class="text-3xl font-extrabold text-emerald-700 mt-1">0</div>
+      </div>
+    </section>
+
+    <!-- Charts row -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Stock by blood type</h3>
+          <div class="text-xs text-slate-500">Nationwide</div>
+        </div>
+        <canvas id="barTypes" class="mt-3 h-56 w-full"></canvas>
+      </div>
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Utilization ratio</h3>
+          <div class="text-xs text-slate-500">Issued vs. Collected</div>
+        </div>
+        <canvas id="donutUtil" class="mt-3 h-56 w-full"></canvas>
+      </div>
+    </section>
+
+    <!-- Alerts + Expiring tracker -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Shortage / surplus alerts</h3>
+          <button id="onlyCritical"
+            class="rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs px-2 py-1">Critical only</button>
+        </div>
+        <ul id="alerts" class="mt-3 grid gap-2 text-sm"></ul>
+      </div>
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Expiring units tracker</h3>
+          <div class="text-xs text-slate-500">Next 14 days</div>
+        </div>
+        <div id="expList" class="mt-3 grid gap-2"></div>
+      </div>
+    </section>
+
+    <!-- Centers stock table -->
+    <section class="mt-6 card p-0 overflow-hidden">
+      <div class="overflow-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-rose-50/80 text-slate-600">
+            <tr>
+              <th class="px-4 py-3 text-left">Center</th>
+              <th class="px-4 py-3 text-left">Region</th>
+              <th class="px-4 py-3 text-center">O+</th>
+              <th class="px-4 py-3 text-center">O-</th>
+              <th class="px-4 py-3 text-center">A+</th>
+              <th class="px-4 py-3 text-center">A-</th>
+              <th class="px-4 py-3 text-center">B+</th>
+              <th class="px-4 py-3 text-center">B-</th>
+              <th class="px-4 py-3 text-center">AB+</th>
+              <th class="px-4 py-3 text-center">AB-</th>
+              <th class="px-4 py-3 text-left">Status</th>
+            </tr>
+          </thead>
+          <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="mt-10 text-center text-xs text-slate-500">© <span id="year"></span> LifeStream Admin</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function rand(n, m) { return Math.floor(Math.random() * (m - n + 1)) + n; }
+
+    // Filters
+    document.getElementById('selRegion').addEventListener('change', refresh);
+    document.getElementById('selType').addEventListener('change', refresh);
+    document.getElementById('range').addEventListener('change', refresh);
+
+    // Mock data
+    const centers = [
+      { name: 'City General', region: 'North' },
+      { name: 'Community Center', region: 'South' },
+      { name: 'Downtown Hub', region: 'East' },
+      { name: 'Lakeside Clinic', region: 'West' },
+      { name: 'Uptown Health', region: 'North' },
+      { name: 'Central Hospital', region: 'South' }
+    ];
+
+    function genStock() {
+      return { 'O+': rand(20, 120), 'O-': rand(5, 40), 'A+': rand(15, 100), 'A-': rand(5, 35), 'B+': rand(10, 90), 'B-': rand(4, 30), 'AB+': rand(3, 25), 'AB-': rand(2, 20) };
+    }
+
+    function genData() {
+      const rows = centers.map(c => ({ ...c, stock: genStock() }));
+      const totals = Object.keys(rows[0].stock).reduce((acc, k) => { acc[k] = rows.reduce((s, r) => s + r.stock[k], 0); return acc; }, {});
+      const expiring = Array.from({ length: 10 }).map(() => ({ type: ['O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'][rand(0, 7)], center: centers[rand(0, centers.length - 1)].name, days: rand(1, 14), units: rand(1, 12) }));
+      const alerts = rows.map(r => ({ center: r.name, type: ['O+', 'A+', 'B+', 'AB+'][rand(0, 3)], level: r.stock['O+'] < 20 ? 'critical' : r.stock['O+'] < 40 ? 'warning' : 'ok' }));
+      return { rows, totals, expiring, alerts };
+    }
+
+    let CHART_BAR = null, CHART_DONUT = null;
+
+    function renderCharts(totals) {
+      const types = Object.keys(totals);
+      const values = types.map(k => totals[k]);
+      if (CHART_BAR) CHART_BAR.destroy();
+      CHART_BAR = new Chart(document.getElementById('barTypes'), {
+        type: 'bar', data: { labels: types, datasets: [{ label: 'Units', data: values, backgroundColor: '#f43f5e' }] },
+        options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.formattedValue} units` } } }, scales: { y: { grid: { color: 'rgba(148,163,184,.2)' } } } }
+      });
+      if (CHART_DONUT) CHART_DONUT.destroy();
+      CHART_DONUT = new Chart(document.getElementById('donutUtil'), {
+        type: 'doughnut', data: { labels: ['Issued', 'Collected'], datasets: [{ data: [rand(40, 70), rand(70, 110)], backgroundColor: ['#e11d48', '#fb7185'] }] },
+        options: { plugins: { legend: { position: 'bottom' } }, cutout: '60%' }
+      });
+    }
+
+    function renderAlerts(alerts, criticalOnly) {
+      const box = document.getElementById('alerts'); box.innerHTML = '';
+      alerts.filter(a => criticalOnly ? a.level === 'critical' : true).forEach(a => {
+        const cls = a.level === 'critical' ? 'bg-rose-100 text-rose-800' : a.level === 'warning' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-800';
+        const li = document.createElement('li'); li.className = 'flex items-center justify-between rounded-xl px-3 py-2 ' + cls;
+        li.innerHTML = `<span>${a.center} • ${a.type}</span><span class="text-xs">${a.level}</span>`; box.appendChild(li);
+      });
+    }
+
+    document.getElementById('onlyCritical').addEventListener('click', (e) => {
+      const on = e.target.dataset.on === '1'; e.target.dataset.on = on ? '0' : '1'; e.target.textContent = on ? 'Critical only' : 'Show all'; refresh();
+    });
+
+    function renderExpiring(exp) {
+      const box = document.getElementById('expList'); box.innerHTML = '';
+      exp.sort((a, b) => a.days - b.days).forEach(x => {
+        const cls = x.days <= 3 ? 'bg-rose-100 text-rose-800' : x.days <= 7 ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800';
+        const row = document.createElement('div'); row.className = 'flex items-center justify-between rounded-xl px-3 py-2 ' + cls;
+        row.innerHTML = `<div class="flex items-center gap-3"><span class="chip bg-white/70 text-ink">${x.type}</span><span>${x.center}</span></div><div class="text-sm">${x.units}u • ${x.days} days</div>`;
+        box.appendChild(row);
+      });
+    }
+
+    function renderTable(rows) {
+      const filtRegion = document.getElementById('selRegion').value;
+      const filtType = document.getElementById('selType').value;
+      const body = document.getElementById('rows'); body.innerHTML = '';
+      rows.filter(r => filtRegion === 'all' || r.region === filtRegion).forEach(r => {
+        const td = (k) => `<td class="px-4 py-3 text-center">${r.stock[k]}</td>`;
+        const status = Object.values(r.stock).reduce((a, b) => a + b, 0) < 120 ? 'shortage' : 'ok';
+        const badge = status === 'shortage' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-50 text-emerald-700';
+        const tr = document.createElement('tr'); tr.className = 'hover:bg-white';
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-left font-semibold text-ink">${r.name}</td>
+          <td class="px-4 py-3 text-left">${r.region}</td>
+          ${['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'].map(k => td(k)).join('')}
+          <td class="px-4 py-3 text-left"><span class="chip ${badge}">${status}</span></td>`;
+        // optional type filter: dim non-selected types
+        if (filtType !== 'all') {
+          tr.querySelectorAll('td').forEach((cell, idx) => { if (idx >= 2 && idx < 10) { const k = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'][idx - 2]; if (k !== filtType) { cell.classList.add('text-slate-300'); } } });
+        }
+        body.appendChild(tr);
+      });
+    }
+
+    function refresh() {
+      const data = genData();
+      renderCharts(data.totals);
+      const critOnly = document.getElementById('onlyCritical').dataset.on === '1';
+      renderAlerts(data.alerts, critOnly);
+      renderExpiring(data.expiring);
+      renderTable(data.rows);
+      // KPIs
+      const total = Object.values(data.totals).reduce((a, b) => a + b, 0);
+      document.getElementById('kTotal').textContent = total.toLocaleString();
+      document.getElementById('kExpiring').textContent = data.expiring.reduce((s, x) => s + x.units, 0);
+      document.getElementById('kCritical').textContent = data.alerts.filter(a => a.level === 'critical').length;
+      document.getElementById('kSurplus').textContent = data.rows.filter(r => Object.values(r.stock).reduce((a, b) => a + b, 0) > 400).length;
+    }
+
+    refresh();
+  </script>
+</body>
+
+</html>

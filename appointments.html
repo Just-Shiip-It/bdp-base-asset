@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifeStream — Appointments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { theme: { extend: { colors: { primary: { 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 800: '#9f1239', 900: '#881337' }, ink: '#0f172a' }, boxShadow: { glow: '0 10px 30px -5px rgba(225,29,72,.35),0 8px 12px -6px rgba(0,0,0,.2)' } } } };</script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      scrollbar-gutter: stable
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow-x: hidden
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #fb7185 #ffe4e6
+    }
+
+    ::-webkit-scrollbar {
+      width: 12px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #fff1f2
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      border-radius: 9999px;
+      border: 3px solid #fff1f2
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-rose-50 via-white to-rose-50 text-slate-800 min-h-screen relative">
+  <header class="sticky top-0 z-40 backdrop-blur bg-white/60">
+    <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+      <a href="dashboard.html" class="flex items-center gap-2">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white shadow-glow">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+            <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-ink">LifeStream</span>
+      </a>
+      <a href="book.html"
+        class="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white/60 px-4 py-2 text-ink backdrop-blur hover:bg-white transition">Book
+        new</a>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-6 py-8">
+    <h1 class="text-2xl md:text-3xl font-extrabold text-ink">Appointments</h1>
+
+    <!-- Upcoming -->
+    <section class="mt-6">
+      <h2 class="text-lg font-extrabold text-ink">Upcoming</h2>
+      <div id="upcoming" class="mt-3 grid gap-3"></div>
+      <p id="noUpcoming" class="hidden text-sm text-slate-600">No upcoming appointments.</p>
+    </section>
+
+    <!-- Past -->
+    <section class="mt-8">
+      <h2 class="text-lg font-extrabold text-ink">Past</h2>
+      <div id="past" class="mt-3 grid gap-3"></div>
+      <p id="noPast" class="hidden text-sm text-slate-600">No past appointments yet.</p>
+    </section>
+
+    <p class="mt-10 text-center text-xs text-slate-500">© <span id="year"></span> LifeStream</p>
+  </main>
+
+  <template id="cardT">
+    <article
+      class="rounded-2xl border border-slate-200 bg-white/80 backdrop-blur p-4 flex items-center justify-between gap-3">
+      <div>
+        <h3 class="font-semibold text-ink">Center</h3>
+        <div class="text-sm text-slate-600">When</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button data-act="reschedule" class="rounded-xl border border-slate-300 bg-white px-3 py-2">Reschedule</button>
+        <button data-act="cancel" class="rounded-xl bg-rose-600 text-white px-3 py-2">Cancel</button>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const list = JSON.parse(localStorage.getItem('appointments') || '[]');
+    const upcoming = list.filter(a => new Date(a.start) >= new Date());
+    const past = list.filter(a => new Date(a.start) < new Date());
+
+    function render(where, arr, upcoming) {
+      const c = document.getElementById(where); c.innerHTML = '';
+      if (arr.length === 0) { document.getElementById((upcoming ? 'noUpcoming' : 'noPast')).classList.remove('hidden'); return; }
+      const tpl = document.getElementById('cardT');
+      arr.sort((a, b) => new Date(a.start) - new Date(b.start));
+      arr.forEach(item => {
+        const node = tpl.content.firstElementChild.cloneNode(true);
+        node.querySelector('h3').textContent = item.center;
+        node.querySelector('.text-sm').textContent = new Date(item.start).toLocaleString();
+        if (!upcoming) {
+          node.querySelector('[data-act="reschedule"]').remove(); node.querySelector('[data-act="cancel"]').remove();
+          const badge = document.createElement('span'); badge.className = 'rounded-full bg-emerald-100 text-emerald-700 text-xs px-2 py-1'; badge.textContent = (item.status || 'successful'); node.appendChild(badge);
+        } else {
+          node.querySelector('[data-act="reschedule"]').addEventListener('click', () => reschedule(item));
+          node.querySelector('[data-act="cancel"]').addEventListener('click', () => cancel(item));
+        }
+        c.appendChild(node);
+      });
+    }
+
+    function save(list) { localStorage.setItem('appointments', JSON.stringify(list)); }
+
+    function reschedule(item) {
+      const date = prompt('Enter new date (YYYY-MM-DD):'); if (!date) return;
+      const time = prompt('Enter new time (HH:MM):'); if (!time) return;
+      item.start = new Date(date + 'T' + time + ':00').toISOString();
+      save(list); location.reload();
+    }
+
+    function cancel(item) {
+      if (!confirm('Cancel this appointment?')) return;
+      const idx = list.indexOf(item); if (idx > -1) {
+        const [removed] = list.splice(idx, 1);
+        // move to past with deferred status
+        removed.status = 'canceled';
+        localStorage.setItem('appointments', JSON.stringify(list));
+        const pastList = JSON.parse(localStorage.getItem('pastAppointments') || '[]');
+        pastList.push(removed); localStorage.setItem('pastAppointments', JSON.stringify(pastList));
+        location.reload();
+      }
+    }
+
+    // Merge past from old store
+    const pastStore = JSON.parse(localStorage.getItem('pastAppointments') || '[]');
+    render('upcoming', upcoming, true);
+    render('past', [...past, ...pastStore], false);
+  </script>
+</body>
+
+</html>

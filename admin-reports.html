@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifeStream Admin — Reports & Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { colors: { primary: { 50: '#fff1f2', 100: '#ffe4e6', 200: '#fecdd3', 300: '#fda4af', 400: '#fb7185', 500: '#f43f5e', 600: '#e11d48', 700: '#be123c', 800: '#9f1239', 900: '#881337' }, ink: '#0f172a' }, boxShadow: { glow: '0 10px 30px -5px rgba(225,29,72,.35), 0 8px 12px -6px rgba(0,0,0,.2)' } } } }
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+      scrollbar-gutter: stable
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      overflow-x: hidden
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #fb7185 #ffe4e6
+    }
+
+    ::-webkit-scrollbar {
+      width: 12px
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #fff1f2
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #fb7185, #e11d48);
+      border-radius: 9999px;
+      border: 3px solid #fff1f2
+    }
+
+    .card {
+      border-radius: 1.25rem;
+      border: 1px solid rgba(100, 116, 139, .25);
+      background: rgba(255, 255, 255, .8);
+      backdrop-filter: blur(8px)
+    }
+
+    .chip {
+      border-radius: 9999px;
+      padding: .2rem .5rem;
+      font-size: .75rem
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-rose-50 via-white to-rose-50 text-slate-800 min-h-screen relative">
+  <header class="sticky top-0 z-40 backdrop-blur bg-white/70">
+    <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary-600 text-white shadow-glow">
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="currentColor">
+            <path d="M12 2s6 7.01 6 11a6 6 0 1 1-12 0c0-3.99 6-11 6-11z" />
+          </svg>
+        </span>
+        <span class="text-xl font-extrabold tracking-tight text-ink">Reports & Analytics</span>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a class="text-slate-600 hover:text-ink" href="admin-dashboard.html">Dashboard</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-donors.html">Donors</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-centers.html">Centers</a>
+        <a class="text-slate-600 hover:text-ink" href="admin-inventory.html">Inventory</a>
+        <a class="font-semibold text-ink" href="admin-reports.html">Reports</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <input placeholder="Search…" class="hidden md:block rounded-xl border border-slate-300 bg-white/80 px-4 py-2" />
+        <div
+          class="h-9 w-9 rounded-full bg-gradient-to-br from-primary-400 to-rose-400 ring-2 ring-white grid place-items-center text-white font-semibold">
+          SA</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-6 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl md:text-3xl font-extrabold text-ink">Reports</h1>
+      <div class="flex items-center gap-2 text-sm">
+        <select id="gran" class="rounded-xl border border-slate-300 bg-white/80 px-3 py-2">
+          <option value="daily" selected>Daily</option>
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+        <select id="range" class="rounded-xl border border-slate-300 bg-white/80 px-3 py-2">
+          <option value="30" selected>Last 30</option>
+          <option value="90">Last 90</option>
+          <option value="365">Last 365</option>
+        </select>
+        <button id="exportCsv" class="rounded-xl border border-slate-300 bg-white px-3 py-2">Export CSV</button>
+        <button id="exportPdf" class="rounded-xl bg-primary-600 text-white px-3 py-2 shadow-glow">Export PDF</button>
+      </div>
+    </div>
+
+    <!-- Donation trends line/area -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="card p-5 lg:col-span-2">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Donation trends</h3>
+          <div id="subTrend" class="text-xs text-slate-500">Daily</div>
+        </div>
+        <canvas id="chartTrend" class="mt-3 h-56 w-full"></canvas>
+      </div>
+      <div class="card p-5">
+        <div class="flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Demand vs Supply</h3>
+          <div class="text-xs text-slate-500">By blood group</div>
+        </div>
+        <canvas id="chartCompare" class="mt-3 h-56 w-full"></canvas>
+      </div>
+    </section>
+
+    <!-- Center-wise performance -->
+    <section class="mt-6 grid gap-6 lg:grid-cols-3">
+      <div class="card p-5">
+        <h3 class="font-semibold text-ink">Top centers</h3>
+        <div id="leaders" class="mt-3 grid gap-2"></div>
+      </div>
+      <div class="card p-0 overflow-hidden lg:col-span-2">
+        <div class="p-4 flex items-center justify-between">
+          <h3 class="font-semibold text-ink">Center performance (sortable)</h3>
+          <div class="text-xs text-slate-500">Hover for details</div>
+        </div>
+        <div class="overflow-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-rose-50/80 text-slate-600">
+              <tr>
+                <th class="px-4 py-3 text-left"><button data-sort="name" class="hover:underline">Center</button></th>
+                <th class="px-4 py-3 text-center"><button data-sort="donations"
+                    class="hover:underline">Donations</button></th>
+                <th class="px-4 py-3 text-center"><button data-sort="growth" class="hover:underline">Growth</button>
+                </th>
+                <th class="px-4 py-3 text-center"><button data-sort="util" class="hover:underline">Utilization</button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <p class="mt-10 text-center text-xs text-slate-500">© <span id="year"></span> LifeStream Admin</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    function rand(n, m) { return Math.floor(Math.random() * (m - n + 1)) + n; }
+
+    const granSel = document.getElementById('gran');
+    const rangeSel = document.getElementById('range');
+    let TREND = null, COMP = null;
+
+    function genTrend(gran, count) {
+      const pts = []; const now = new Date();
+      for (let i = count - 1; i >= 0; i--) {
+        const d = new Date(now);
+        if (gran === 'daily') d.setDate(now.getDate() - i);
+        if (gran === 'monthly') d.setMonth(now.getMonth() - i);
+        if (gran === 'yearly') d.setFullYear(now.getFullYear() - i);
+        pts.push({ x: d, y: rand(80, 240) });
+      }
+      return pts;
+    }
+
+    function renderTrend() {
+      const g = granSel.value; const cnt = +rangeSel.value; const data = genTrend(g, cnt);
+      document.getElementById('subTrend').textContent = g.charAt(0).toUpperCase() + g.slice(1);
+      if (TREND) TREND.destroy();
+      TREND = new Chart(document.getElementById('chartTrend'), {
+        type: 'line', data: { labels: data.map(p => p.x.toLocaleDateString()), datasets: [{ label: 'Donations', data: data.map(p => p.y), fill: true, tension: .35, backgroundColor: 'rgba(244,63,94,.12)', borderColor: '#f43f5e', pointRadius: 0 }] },
+        options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${c.formattedValue} donations` } } }, scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(148,163,184,.2)' } } } }
+      });
+    }
+
+    function renderCompare() {
+      const groups = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'];
+      const demand = groups.map(() => rand(50, 180));
+      const supply = groups.map((_, i) => Math.max(0, demand[i] + rand(-40, 40)));
+      if (COMP) COMP.destroy();
+      COMP = new Chart(document.getElementById('chartCompare'), {
+        type: 'bar', data: {
+          labels: groups, datasets: [
+            { label: 'Demand', data: demand, backgroundColor: '#e11d48' },
+            { label: 'Supply', data: supply, backgroundColor: '#fb7185' }
+          ]
+        }, options: { responsive: true, plugins: { tooltip: { mode: 'index', intersect: false } }, scales: { x: { stacked: false }, y: { grid: { color: 'rgba(148,163,184,.2)' } } } }
+      });
+    }
+
+    function renderLeaders() {
+      const box = document.getElementById('leaders'); box.innerHTML = '';
+      const data = ['City General', 'Community Center', 'Downtown Hub', 'Central Hospital', 'Uptown Health', 'Lakeside Clinic']
+        .map(name => ({ name, donations: rand(400, 2200) })).sort((a, b) => b.donations - a.donations).slice(0, 5);
+      data.forEach((d, i) => {
+        const row = document.createElement('div'); row.className = 'flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3';
+        row.innerHTML = `<div class="flex items-center gap-3"><span class="h-8 w-8 grid place-items-center rounded-full ${i < 3 ? 'bg-primary-600 text-white' : 'bg-slate-100 text-slate-600'}">${i + 1}</span><span class="font-semibold text-ink">${d.name}</span></div><div class="text-slate-700">${d.donations.toLocaleString()} donations</div>`;
+        box.appendChild(row);
+      });
+    }
+
+    let sortKey = 'name', sortDir = 1;
+    function renderTable() {
+      const rows = document.getElementById('rows'); rows.innerHTML = '';
+      const data = ['City General', 'Community Center', 'Downtown Hub', 'Central Hospital', 'Uptown Health', 'Lakeside Clinic']
+        .map(name => ({ name, donations: rand(400, 2200), growth: rand(-12, 24), util: rand(60, 98) }))
+        .sort((a, b) => (a[sortKey] > b[sortKey] ? 1 : -1) * sortDir);
+      data.forEach(d => {
+        const tr = document.createElement('tr'); tr.className = 'hover:bg-white';
+        const growthCls = d.growth >= 0 ? 'text-emerald-700' : 'text-rose-700';
+        tr.innerHTML = `
+          <td class="px-4 py-3 text-left font-semibold text-ink">${d.name}</td>
+          <td class="px-4 py-3 text-center">${d.donations.toLocaleString()}</td>
+          <td class="px-4 py-3 text-center ${growthCls}">${d.growth}%</td>
+          <td class="px-4 py-3 text-center">${d.util}%</td>`;
+        rows.appendChild(tr);
+      });
+    }
+
+    document.querySelectorAll('[data-sort]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.sort; sortDir = (sortKey === k ? -sortDir : 1); sortKey = k; renderTable(); }));
+
+    // exports (UI-only)
+    document.getElementById('exportCsv').addEventListener('click', () => alert('Export CSV (UI demo)'));
+    document.getElementById('exportPdf').addEventListener('click', () => alert('Export PDF (UI demo)'));
+
+    renderTrend(); renderCompare(); renderLeaders(); renderTable();
+    granSel.addEventListener('change', renderTrend);
+    rangeSel.addEventListener('change', renderTrend);
+  </script>
+</body>
+
+</html>
